@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where Do We Agree?</title>
+<style>
+/* VOICE  classroom talk: calm, clear, one picture that answers questions on click
+   IDEA   a transit-map explorer: the network on the left, the details of whatever you click on the right
+   PICTURE signed agreement network + agreement matrix, both clickable
+   COLOUR white or near-black ground, ink, green = agree, red = split, yellow = selected, five type colours
+   TYPE   system sans (works offline)
+   LAYOUT network and matrix left, detail panel right; stacks on narrow screens */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121518);--ink:light-dark(#14262e,#e9eef0);--mut:light-dark(#5c6a70,#a3afb4);--pan:light-dark(#f2f5f6,#1d2328);--ln:light-dark(#d8dfe2,#333c42);--ok:light-dark(#2f8a4c,#4fc27c);--no:light-dark(#c8372d,#ff6b5c);--sel:#f2b705;--fa:light-dark(#1f7a8c,#57b9cd);--ca:light-dark(#cf8418,#f0a83c);--fo:light-dark(#5462bd,#8f9bff);--mo:light-dark(#b0407a,#e07aa8);--de:light-dark(#61772f,#a7c06a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Calibri,Roboto,"Helvetica Neue",Arial,sans-serif}
+h1,h2,h3{line-height:1.1;margin:0;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding:20px max(3vw,16px) 12px;max-width:1400px;margin:auto}
+header h1{font-size:clamp(30px,3.4vw,44px)}
+header p{margin:4px 0 0;color:var(--mut)}
+.seg{display:flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--bg);padding:10px 16px;min-height:44px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;padding:0 max(3vw,16px) 32px;max-width:1400px;margin:auto}
+.left{display:grid;gap:16px;align-content:start}
+.box{background:var(--pan);border-radius:14px;padding:14px 16px}
+.box h2{font-size:15px;font-weight:700;color:var(--mut);margin-bottom:6px}
+.fig{position:relative;height:clamp(340px,46vh,520px)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:inherit}
+.hit{cursor:pointer}
+.lower{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
+table.mx{border-collapse:separate;border-spacing:4px}
+.mx th{font-size:13px;font-weight:600;color:var(--mut);padding:2px 4px;white-space:nowrap}
+.mx button{width:52px;height:46px;border-radius:8px;border:2px solid transparent;background:var(--bg);font-weight:700;font-size:18px}
+.mx button.d{color:var(--mut);font-weight:500;font-style:italic;font-size:15px}
+.mx button.p{color:var(--ok)}.mx button.n{color:var(--no)}.mx button.z{color:var(--mut)}
+.mx button.on{border-color:var(--sel)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{display:flex;gap:8px;align-items:center;text-align:left;border:2px solid transparent;background:var(--bg);border-radius:8px;padding:6px 10px;min-height:44px;font-size:14px}
+.chips button.on{border-color:var(--sel)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.tag{display:inline-block;border-radius:99px;padding:1px 9px;color:#fff;font-size:13px;font-weight:600;white-space:nowrap}
+.t-factual{background:var(--fa)}.t-causal{background:var(--ca)}.t-forecast{background:var(--fo)}.t-moral{background:var(--mo)}.t-definitional{background:var(--de)}
+.panel{position:sticky;top:12px;align-self:start;background:var(--pan);border-radius:14px;padding:20px;min-height:300px}
+.panel .k{font-size:14px;color:var(--mut);font-weight:600}
+.panel h3{font-size:30px;margin:2px 0 6px}
+.big{font-size:54px;font-weight:800;line-height:1}
+.sec{margin-top:18px}
+.sec h4{margin:0 0 8px;font-size:15px;color:var(--mut)}
+.rows{display:grid;gap:5px}
+.row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--bg);border-radius:8px;padding:7px 10px;font-size:15px}
+.row .v{font-weight:700;white-space:nowrap}
+.bar{display:grid;grid-template-columns:96px minmax(0,1fr) 36px;gap:8px;align-items:center;font-size:14px}
+.trk{position:relative;height:22px;background:var(--bg);border-radius:5px}
+.trk::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:2px solid var(--ln)}
+.fl{position:absolute;top:3px;bottom:3px;border-radius:3px;transition:all .3s}
+.fix{background:var(--bg);border-radius:8px;padding:10px 12px;margin-bottom:6px}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+.eq{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;padding:6px 2px 4px}
+.mw{display:grid;gap:4px;justify-items:center}
+.mw .cap{font-size:13px;color:var(--mut);font-weight:600;white-space:nowrap}
+.ml{display:grid;grid-template-columns:auto auto;gap:6px;align-items:center}
+.rl{display:grid;gap:2px;font-size:12px;color:var(--mut);text-align:right}
+.rl span,.cl span{height:24px;line-height:24px;white-space:nowrap}
+.cl{display:grid;gap:2px;font-size:12px;color:var(--mut);text-align:center;margin-left:auto}
+.mat{position:relative;display:grid;gap:2px;padding:3px 9px}
+.mat::before,.mat::after{content:"";position:absolute;top:0;bottom:0;width:7px;border:2px solid var(--ink)}
+.mat::before{left:0;border-right:0}.mat::after{right:0;border-left:0}
+.c{width:36px;height:24px;display:grid;place-items:center;font-size:14px;font-variant-numeric:tabular-nums;border-radius:4px;transition:background .2s}
+.c.hl{background:color-mix(in srgb,var(--sel) 38%,transparent);font-weight:700}
+.c.hx{background:var(--sel);color:#14262e;font-weight:800}
+.op{font-size:26px;font-weight:700;color:var(--mut)}
+.work{font-size:14px;color:var(--ink);margin-top:8px;overflow-wrap:anywhere}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.panel{position:static}.lower{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Where Do We Agree?</h1>
+    <p id="q">Should we swap 50 campus parking spaces for a rain garden?</p>
+  </div>
+  <div class="seg" role="group" aria-label="Example">
+    <button id="ds0" aria-pressed="true">Four students</button>
+    <button id="ds1" aria-pressed="false">Lake Erie stakeholders</button>
+  </div>
+</header>
+<main>
+  <div class="left">
+    <div class="box">
+      <h2>Agreement network: click a person or a line</h2>
+      <div class="fig"><svg id="net" role="img" aria-label="Signed agreement network"></svg></div>
+      <div class="note" style="margin-top:4px">Line = score from Bᵀ·B. Green = net agreement, red dashed = net split, no line = 0. Yellow ring = bridge. Shaded = unbalanced triangle.</div>
+    </div>
+    <div class="box">
+      <h2>The math: Bᵀ · B = agreement matrix (click anything and the rows and columns being multiplied light up)</h2>
+      <div class="scroll" style="overflow-x:auto"><div class="eq" id="eq"></div></div>
+      <div class="work" id="work"></div>
+    </div>
+    <div class="lower">
+      <div class="box"><h2>Agreement matrix Bᵀ·B: click a cell</h2><table class="mx" id="mx"></table></div>
+      <div class="box"><h2>Reasons (premises): click one</h2><div class="chips" id="chips"></div></div>
+    </div>
+  </div>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</main>
+
+<script>
+{
+const T={factual:['Factual','Go and check'],causal:['Causal','Collect data'],forecast:['Forecast','Find evidence'],moral:['Moral','Negotiate'],definitional:['Definitional','Agree on terms']};
+const TV={factual:'--fa',causal:'--ca',forecast:'--fo',moral:'--mo',definitional:'--de'};
+const DS=[
+ {q:'Should we swap 50 campus parking spaces for a rain garden?',note:'Made-up classroom example.',
+  P:[['P1','factual','The lot is full by 9 am on weekdays'],['P2','factual','The lot floods after heavy rain'],['P3','causal','Losing 50 spaces will make commuters late'],['P4','causal','Green infrastructure reduces runoff into the river'],['P5','forecast','The project will raise parking permit fees'],['P6','moral','A cleaner river matters more than parking convenience'],['P7','definitional','"Green infrastructure" includes permeable pavement']],
+  S:[['Maya','Commutes 40 minutes by car','Oppose',[1,1,1,0,1,-1,0],[.3,.8]],['Omar','Environmental science major','Support the rain garden',[1,1,-1,1,-1,1,-1],[.86,.74]],['Priya','Civil engineering major','Permeable pavement, keep the spaces',[1,1,1,1,0,0,1],[.62,.2]],['Sam','Lives on campus, pays own fees','Oppose if fees rise',[0,1,0,0,1,0,0],[.12,.26]]],
+  pair:[0,1]},
+ {q:'Should limits on farm fertilizer runoff into Lake Erie be mandatory?',note:'Illustrative stances. In the thesis, an AI model extracts them from real documents.',
+  P:[['P1','factual','Toxic algae blooms appear in western Lake Erie most summers'],['P2','factual','In 2014 a bloom toxin cut off safe tap water for ~500,000 people'],['P3','causal','Phosphorus runoff from farm fields is the main cause of blooms'],['P4','causal','Voluntary conservation programs cut runoff enough'],['P5','forecast','Mandatory limits will push small farms out of business'],['P6','moral','It is unfair to make farmers alone pay for a shared problem'],['P7','definitional','Farm-field runoff is "nonpoint" pollution, outside Clean Water Act permits']],
+  S:[['Farmer','Grows corn and soybeans upstream','Keep it voluntary',[1,1,0,1,1,1,1],[.3,.8]],['City Council','Speaks for drinking-water users','Make limits mandatory',[1,1,1,-1,-1,-1,-1],[.86,.74]],['Scientist','Speaks for the research literature','Cut phosphorus about 40%',[1,1,1,-1,0,0,0],[.62,.2]],['State EPA','The regulator','Voluntary plus incentives',[1,1,1,1,0,1,1],[.12,.26]]],
+  pair:[0,1]}];
+let d=DS[0],selc={k:'pair',a:0,b:1};
+const $=q=>document.querySelector(q);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sg=x=>x>0?'+'+x:x<0?'−'+(-x):'0';
+const vt=x=>x>0?'agrees':x<0?'rejects':'no view';
+const M=(i,j)=>d.S[i][3].reduce((s,x,k)=>s+x*d.S[j][3][k],0);
+const TS=(i,j,t)=>d.P.reduce((s,p,k)=>s+(p[1]===t?d.S[i][3][k]*d.S[j][3][k]:0),0);
+const N=()=>d.S.length;
+const bridges=()=>d.S.map((_,i)=>i).filter(i=>d.S.every((_,j)=>j===i||M(i,j)>0));
+function unbal(){const u=[];for(let a=0;a<N();a++)for(let b=a+1;b<N();b++)for(let c=b+1;c<N();c++){const e=[M(a,b),M(a,c),M(b,c)];if(e.every(x=>x)&&e[0]*e[1]*e[2]<0)u.push([a,b,c])}return u}
+const isSel=(k,a,b)=>selc.k===k&&((selc.a===a&&selc.b===b)||(k==='pair'&&selc.a===b&&selc.b===a));
+
+function net(){const s=$('#net'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const r=W<520?30:40,pad=r+30;
+ const xy=i=>{const p=d.S[i][4];return[pad+(p[0]-.12)/.74*(W-2*pad),pad+(p[1]-.2)/.6*(H-2*pad)]};
+ const br=bridges();let o='';
+ unbal().forEach(t=>o+=`<polygon points="${t.map(i=>xy(i).join(',')).join(' ')}" fill="var(--no)" opacity=".08"/>`);
+ for(let i=0;i<N();i++)for(let j=i+1;j<N();j++){const v=M(i,j);if(!v)continue;const[a,b]=[xy(i),xy(j)],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,on=isSel('pair',i,j),dim=selc.k==='person'&&selc.a!==i&&selc.a!==j;
+  o+=`<g class="hit" tabindex="0" role="button" aria-label="${esc(d.S[i][0])} and ${esc(d.S[j][0])}: ${v}" data-a="${i}" data-b="${j}" opacity="${dim?.25:1}">${on?`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--sel)" stroke-width="${10+3*Math.abs(v)}" stroke-linecap="round"/>`:''}<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(${v>0?'--ok':'--no'})" stroke-width="${2+2.2*Math.abs(v)}" ${v<0?'stroke-dasharray="12 8"':''} stroke-linecap="round" opacity=".8"/><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="transparent" stroke-width="30"/><circle cx="${mx}" cy="${my}" r="18" fill="var(--bg)" stroke="var(${v>0?'--ok':'--no'})" stroke-width="2"/><text x="${mx}" y="${my+6}" text-anchor="middle" font-weight="700" font-size="16" fill="var(${v>0?'--ok':'--no'})">${sg(v)}</text></g>`}
+ d.S.forEach((p,i)=>{const[x,y]=xy(i),on=selc.k==='person'&&selc.a===i;
+  o+=`<g class="hit" tabindex="0" role="button" aria-label="${esc(p[0])}" data-p="${i}">${br.includes(i)?`<circle cx="${x}" cy="${y}" r="${r+9}" fill="none" stroke="var(--sel)" stroke-width="5" stroke-dasharray="${on?'0':'4 4'}"/>`:''}${on?`<circle cx="${x}" cy="${y}" r="${r+9}" fill="none" stroke="var(--sel)" stroke-width="5"/>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="var(--ink)"/><text x="${x}" y="${y+5}" text-anchor="middle" fill="var(--bg)" font-weight="700" font-size="${p[0].length>7?(W<520?10:12):(W<520?13:16)}">${esc(p[0])}</text></g>`});
+ s.innerHTML=o}
+
+function mx(){let h=`<tr><th></th>${d.S.map(p=>`<th>${esc(p[0])}</th>`).join('')}</tr>`;
+ d.S.forEach((a,i)=>{h+=`<tr><th style="text-align:right">${esc(a[0])}</th>`+d.S.map((b,j)=>{const v=M(i,j),dg=i===j;return `<td><button class="${dg?'d':v>0?'p':v<0?'n':'z'}${!dg&&isSel('pair',i,j)?' on':''}" data-a="${i}" data-b="${j}" aria-label="${esc(a[0])} and ${esc(b[0])}: ${v}">${dg?v:sg(v)}</button></td>`}).join('')+'</tr>'});
+ $('#mx').innerHTML=h}
+
+function chips(){$('#chips').innerHTML=d.P.map((p,k)=>`<button data-k="${k}" class="${selc.k==='prem'&&selc.a===k?'on':''}"><span class="dot" style="background:var(${TV[p[1]]})"></span><span><b>${p[0]}</b> ${esc(p[2])}</span></button>`).join('')}
+
+function panel(){let h='';const P=d.P,S=d.S;
+ if(selc.k==='pair'){const[i,j]=[selc.a,selc.b],v=M(i,j);
+  if(i===j){selc={k:'person',a:i};return panel()}
+  h=`<div class="k">Pair</div><h3>${esc(S[i][0])} &amp; ${esc(S[j][0])}</h3><div class="big" style="color:var(${v>0?'--ok':v<0?'--no':'--mut'})">${sg(v)}</div><div class="k" style="margin-top:4px">${v>0?'Net agreement':v<0?'Net split':'Agreements and splits cancel'}</div>`;
+  h+=`<div class="sec"><h4>Reason by reason (multiply their votes, then add)</h4><div class="rows">${P.map((p,k)=>{const x=S[i][3][k],y=S[j][3][k],c=x*y;return `<div class="row" style="opacity:${c?1:.5}"><b style="color:var(${TV[p[1]]})">${p[0]}</b><span>${esc(p[2])}</span><span class="v" style="color:var(${c>0?'--ok':c<0?'--no':'--mut'})">${sg(x)} × ${sg(y)} = ${sg(c)}</span></div>`}).join('')}</div></div>`;
+  h+=`<div class="sec"><h4>Split by type of reason</h4><div class="rows">${Object.keys(T).map(t=>{const s=TS(i,j,t),w=Math.min(Math.abs(s)/3,1)*50;return `<div class="bar"><span class="tag t-${t}">${T[t][0]}</span><div class="trk"><div class="fl" style="background:var(${s>=0?'--ok':'--no'});${s>=0?'left':'right'}:50%;width:${w}%"></div></div><b style="text-align:right;color:var(${s>0?'--ok':s<0?'--no':'--mut'})">${sg(s)}</b></div>`}).join('')}</div></div>`;
+  const neg=Object.keys(T).filter(t=>TS(i,j,t)<0);
+  h+=`<div class="sec"><h4>How to resolve their splits</h4>${neg.length?neg.map(t=>`<div class="fix"><span class="tag t-${t}">${T[t][0]}</span> <b>${T[t][1]}</b><div class="note" style="margin-top:4px">${P.filter((p,k)=>p[1]===t&&S[i][3][k]*S[j][3][k]<0).map(p=>p[0]+' '+esc(p[2])).join('<br>')}</div></div>`).join(''):'<div class="fix">No split to resolve.</div>'}</div>`}
+ else if(selc.k==='person'){const i=selc.a,p=S[i],br=bridges().includes(i);
+  h=`<div class="k">Person</div><h3>${esc(p[0])}</h3><div>${esc(p[1])}</div><div style="margin-top:6px;font-weight:700">Position: ${esc(p[2])}</div>${br?'<div class="fix" style="margin-top:10px;border:2px solid var(--sel)"><b>Bridge.</b> Positive with every other person, so agreement probably runs through them.</div>':''}`;
+  h+=`<div class="sec"><h4>Their reasons</h4><div class="rows">${P.map((q,k)=>{const x=p[3][k];return `<div class="row" style="opacity:${x?1:.5}"><b style="color:var(${TV[q[1]]})">${q[0]}</b><span>${esc(q[2])}</span><span class="v" style="color:var(${x>0?'--ok':x<0?'--no':'--mut'})">${vt(x)}</span></div>`}).join('')}</div></div>`;
+  h+=`<div class="sec"><h4>Agreement with the others (click a line to compare)</h4><div class="rows">${S.map((q,j)=>{if(j===i)return'';const v=M(i,j),w=Math.min(Math.abs(v)/5,1)*50;return `<div class="bar"><b>${esc(q[0])}</b><div class="trk"><div class="fl" style="background:var(${v>=0?'--ok':'--no'});${v>=0?'left':'right'}:50%;width:${w}%"></div></div><b style="text-align:right;color:var(${v>0?'--ok':v<0?'--no':'--mut'})">${sg(v)}</b></div>`}).join('')}</div></div>`}
+ else{const k=selc.a,p=P[k],ag=S.filter(s=>s[3][k]>0),rj=S.filter(s=>s[3][k]<0),nv=S.filter(s=>!s[3][k]);
+  const sp=[];for(let i=0;i<N();i++)for(let j=i+1;j<N();j++)if(S[i][3][k]*S[j][3][k]<0)sp.push(S[i][0]+' vs '+S[j][0]);
+  h=`<div class="k">Reason</div><h3>${p[0]}</h3><div style="font-size:19px">${esc(p[2])}</div><div style="margin-top:10px"><span class="tag t-${p[1]}">${T[p[1]][0]}</span> <b style="margin-left:6px">If people split here: ${T[p[1]][1].toLowerCase()}</b></div>`;
+  h+=`<div class="sec"><h4>Who stands where</h4><div class="rows"><div class="row"><b style="color:var(--ok)">✓</b><span>Agree</span><span class="v">${ag.map(s=>esc(s[0])).join(', ')||'nobody'}</span></div><div class="row"><b style="color:var(--no)">✗</b><span>Reject</span><span class="v">${rj.map(s=>esc(s[0])).join(', ')||'nobody'}</span></div><div class="row"><b style="color:var(--mut)">·</b><span>No view</span><span class="v">${nv.map(s=>esc(s[0])).join(', ')||'nobody'}</span></div></div></div>`;
+  h+=`<div class="sec"><h4>Pairs split by this reason</h4>${sp.length?sp.map(x=>`<div class="fix">${esc(x)}</div>`).join(''):'<div class="fix">None: '+(rj.length?'':'everyone who has a view agrees. Shared ground.')+'</div>'}</div>`}
+ h+=`<div class="note">${esc(d.note)}</div>`;$('#panel').innerHTML=h}
+
+function mat(rows,rl,cl,hl,cap){const nc=rows[0].length;
+ const cells=rows.map((r,i)=>r.map((v,j)=>`<span class="c ${hl(i,j)}">${v<0?'\u2212'+(-v):v}</span>`).join('')).join('');
+ return `<div class="mw"><div class="ml"><span></span><div class="cl" style="grid-template-columns:repeat(${nc},36px);padding:0 9px">${cl.map(x=>`<span>${esc(x)}</span>`).join('')}</div><div class="rl">${rl.map(x=>`<span>${esc(x)}</span>`).join('')}</div><div class="mat" style="grid-template-columns:repeat(${nc},36px)">${cells}</div></div><div class="cap">${cap}</div></div>`}
+function math(){const S=d.S,P=d.P,n=N(),B=P.map((p,k)=>S.map(s=>s[3][k])),Bt=S.map(s=>s[3].slice()),Mm=S.map((_,i)=>S.map((_,j)=>M(i,j)));
+ const nm=S.map(s=>s[0].length>6?s[0].split(' ').map(w=>w[0]).join(''):s[0]),pid=P.map(p=>p[0]);
+ let rI=-1,cJ=-1,pk=-1;if(selc.k==='pair'){rI=selc.a;cJ=selc.b}else if(selc.k==='person'){rI=cJ=selc.a}else pk=selc.a;
+ const hT=(i,k)=>(i===rI||k===pk)?'hl':'',hB=(k,j)=>(j===cJ||k===pk)?'hl':'',hM=(i,j)=>(i===rI&&j===cJ)?'hx':'';
+ $('#eq').innerHTML=mat(Bt,nm,pid,hT,`B\u1d40 (${n}\u00d7${P.length})`)+'<span class="op">\u00b7</span>'+mat(B,pid,nm,hB,`B (${P.length}\u00d7${n})`)+'<span class="op">=</span>'+mat(Mm,nm,nm,hM,`B\u1d40B (${n}\u00d7${n})`);
+ let w='';if(rI>=0){const a=S[rI][3],b=S[cJ][3],t=a.map((x,k)=>`(${sg(x)})(${sg(b[k])})`).join(' + ');w=`<b>Row ${esc(S[rI][0])} of B\u1d40 \u00b7 column ${esc(S[cJ][0])} of B</b> = ${t} = <b style="color:var(${M(rI,cJ)>0?'--ok':M(rI,cJ)<0?'--no':'--mut'})">${sg(M(rI,cJ))}</b>${rI===cJ?' (the diagonal counts the reasons this person has a view on)':''}`}
+ else w=`<b>${P[pk][0]}</b> is one column of B\u1d40 and one row of B: it adds to every pair's score, +1 where two people vote the same way and \u22121 where they split.`;
+ $('#work').innerHTML=w}
+function all(){net();mx();chips();math();panel()}
+function pick(k,a,b){selc={k,a,b};all()}
+document.addEventListener('click',e=>{const g=e.target.closest('#net g[data-p]');if(g)return pick('person',+g.dataset.p);
+ const l=e.target.closest('#net g[data-a]');if(l)return pick('pair',+l.dataset.a,+l.dataset.b);
+ const m=e.target.closest('#mx button');if(m){const a=+m.dataset.a,b=+m.dataset.b;return a===b?pick('person',a):pick('pair',a,b)}
+ const c=e.target.closest('#chips button');if(c)return pick('prem',+c.dataset.k)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('#net g')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+[0,1].forEach(n=>$('#ds'+n).addEventListener('click',()=>{d=DS[n];$('#ds0').setAttribute('aria-pressed',n===0);$('#ds1').setAttribute('aria-pressed',n===1);$('#q').textContent=d.q;pick('pair',d.pair[0],d.pair[1])}));
+const ro=new ResizeObserver(net);ro.observe($('#net'));
+all();
+}
+</script>
+</body>
+</html>
